@@ -11,6 +11,10 @@ Vale sempre que uma feature for adicionada (inclusive uma inferida) ou um bug fo
 
 Testes: `node --test` (pasta `test/`).
 
+## Projeto didático
+
+O dono precisa entender toda função e atividade do app. Manter `docs/explicacao.md` a cada etapa e, no final, explicar parte por parte e justificar as decisões tomadas.
+
 ## Segurança
 
 O app vai passar por pentest profissional: segurança em camadas independentes é essencial. Antes de mexer em código, seguir `SEGURANCA.md`. Não rodar a skill `/security` a cada tarefa.
