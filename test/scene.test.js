@@ -82,10 +82,10 @@ function liveSetup() {
   const pause = async () => { for (const [id, t] of [...timers]) { timers.delete(id); await t.fn(); } };
   return { dom, asked, timers, type, pause };
 }
-test('busca dinâmica: várias letras seguidas geram uma busca só, após meio segundo', async () => {
+test('busca dinâmica: várias letras seguidas geram uma busca só, após 300 ms', async () => {
   const { asked, timers, type, pause } = liveSetup();
   for (const t of ['q', 'qu', 'que', 'quee', 'queen']) type(t);
-  assert.deepStrictEqual([...timers.values()].map((t) => t.ms), [500]);
+  assert.deepStrictEqual([...timers.values()].map((t) => t.ms), [300]);
   await pause();
   assert.deepStrictEqual(asked, ['queen']);
 });

@@ -36,12 +36,12 @@ function createScene(document, waves, errorMessage, clock = globalThis) {
     const query = $('query').value.trim();
     if (query) await search(query);
   });
-  // busca enquanto digita: espera meio segundo de pausa, a partir de 3 letras
+  // busca enquanto digita: espera 300 ms de pausa, a partir de 3 letras
   $('query').addEventListener('input', () => {
     clock.clearTimeout(waiting);
     const query = $('query').value.trim();
     if (query.length >= 3) {
-      waiting = clock.setTimeout(() => search(query), 500);
+      waiting = clock.setTimeout(() => search(query), 300);
       return;
     }
     latest++; // resposta atrasada não volta a encher a lista

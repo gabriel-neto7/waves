@@ -22,7 +22,7 @@ Caminho de um clique: **cena** → `preload/scene.js` → `ipc.js` → `search.j
 - **`src/scene/`**: o que você vê. `scene.js` reage aos cliques; `format.js` tem as frases de erro; o visual ainda é provisório.
 - **Por que testes com objetos falsos:** testam uma condição em milissegundos, sem abrir o app.
 - **Lição do BUG-004:** teste com objeto falso prova a nossa lógica, não que o site continua igual. Por isso, o que depende do YouTube Music é conferido uma vez no site real.
-- **Busca enquanto digita** (`scene.js`): cada letra cancela a espera anterior; depois de meio segundo parado, busca uma vez. Isso se chama *debounce*. O mínimo de 3 letras e a espera evitam recarregar o site a cada tecla.
+- **Busca enquanto digita** (`scene.js`): cada letra cancela a espera anterior; depois de 300 milissegundos parado, busca uma vez. Isso se chama *debounce*. O mínimo de 3 letras e a espera evitam recarregar o site a cada tecla.
 
 ## A busca rápida
 - **Antes:** cada busca recarregava a página de resultados e lia a tela (1,1 a 1,5 s).
