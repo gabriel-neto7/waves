@@ -8,3 +8,16 @@ Atualizado a cada etapa. No final, vira a explicação completa, parte por parte
 - **`test/security.test.js`**: testa essas regras com uma janela falsa, sem abrir o app.
 - **Por que Electron:** é um app de desktop feito com HTML, CSS e JavaScript, que é o que você quer aprender.
 - **Por que lista de permitidos, e não de proibidos:** não dá para listar todo site ruim; dá para listar os poucos necessários.
+
+## Etapa 2: busca, player e tela
+Caminho de um clique: **cena** → `preload/scene.js` → `ipc.js` → `search.js` ou `player.js` → janela escondida do YouTube Music → `preload/ytm.js`.
+
+- **`src/main/main.js`** agora cria três janelas: a cena, uma que toca e outra que busca. Duas, porque buscar na que toca trocaria a página e pararia a música.
+- **`src/preload/scene.js`**: a única porta da tela para o resto do app. Só existem os comandos listados ali.
+- **`src/main/ipc.js`**: confere se quem chamou foi a cena e devolve só um código de erro, sem detalhes internos.
+- **`src/main/ytm/search.js`**: monta o endereço da busca, descarta busca antiga e separa os erros (sem internet, login, site mudou).
+- **`src/main/ytm/player.js`**: tocar, pausar, próxima, anterior e volume.
+- **`src/main/ytm/parse.js`**: confere e limpa tudo que vem do site.
+- **`src/preload/ytm.js`**: lê a tela do YouTube Music e aperta os botões dele. Se o site mudar, é aqui que se conserta.
+- **`src/scene/`**: o que você vê. `scene.js` reage aos cliques; `format.js` tem as frases de erro; o visual ainda é provisório.
+- **Por que testes com objetos falsos:** testam uma condição em milissegundos, sem abrir o app.

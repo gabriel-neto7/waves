@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src https://lh3.googleusercontent.com https://i.ytimg.com; form-action 'none'; base-uri 'none'">
+  <title>Waves</title>
+  <link rel="stylesheet" href="scene.css">
+</head>
+<body>
+  <button id="logout">Sair da conta</button>
+  <button id="papers">Papéis: procurar música</button>
+
+  <section id="search" hidden>
+    <form id="search-form">
+      <input id="query" maxlength="200" placeholder="Música ou artista" aria-label="Procurar">
+      <button>Procurar</button>
+      <button type="button" id="close">Fechar</button>
+    </form>
+    <div id="results"></div>
+  </section>
+
+  <p id="notice" role="status"></p>
+
+  <footer>
+    <img id="cover" alt="">
+    <div><strong id="title">Nada tocando</strong><div id="artist"></div></div>
+    <button id="prev">Anterior</button>
+    <button id="toggle">Tocar</button>
+    <button id="next">Próxima</button>
+    <input id="volume" type="range" min="0" max="100" value="100" aria-label="Volume">
+  </footer>
+
+  <script src="format.js"></script>
+  <script src="scene.js"></script>
+</body>
+</html>
