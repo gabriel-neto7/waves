@@ -23,3 +23,9 @@ Caminho de um clique: **cena** → `preload/scene.js` → `ipc.js` → `search.j
 - **Por que testes com objetos falsos:** testam uma condição em milissegundos, sem abrir o app.
 - **Lição do BUG-004:** teste com objeto falso prova a nossa lógica, não que o site continua igual. Por isso, o que depende do YouTube Music é conferido uma vez no site real.
 - **Busca enquanto digita** (`scene.js`): cada letra cancela a espera anterior; depois de meio segundo parado, busca uma vez. Isso se chama *debounce*. O mínimo de 3 letras e a espera evitam recarregar o site a cada tecla.
+
+## A busca rápida
+- **Antes:** cada busca recarregava a página de resultados e lia a tela (1,1 a 1,5 s).
+- **Agora:** a janela de busca carrega o site uma vez e, a cada busca, pede só os dados (cerca de 0,3 s), como o próprio site faz.
+- **Custo:** usa uma parte interna do YouTube Music, sem garantia. Se mudar, aparece "O YouTube Music mudou".
+- **Segurança:** o seu texto é convertido com `JSON.stringify` antes de ir para a página, então nunca é executado. Há um teste desse abuso.

@@ -41,6 +41,16 @@
 - **Teste:** `test/preload.test.js`, "BUG-005" e "comandos usam o vídeo e os botões do player".
 - **Resultado:** falharam antes, passam depois; no site real, próxima trocou de música e anterior voltou.
 
+### BUG-006: resultado principal sumia da busca nova (2027-01-01)
+- **Sintoma:** em "bohemian rhapsody", a versão oficial do Queen não aparecia no topo.
+- **Causa:** o resultado principal vem num cartão separado, que o leitor ignorava.
+- **Metodologia:** comparar a busca nova com a antiga no site real.
+- **Correção:** `src/main/ytm/parse.js` inclui a música do cartão.
+- **Teste:** `test/ytm.test.js`, "BUG-006".
+- **Resultado:** falhou antes, passa depois.
+
+**Nota sobre o BUG-002:** a busca deixou de ler a tela, então o código e o teste daquela espera foram removidos.
+
 ## Modelo
 
 ### BUG-000: título curto (data)

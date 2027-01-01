@@ -1,25 +1,53 @@
-// Busca numa janela própria, para não recarregar a que está tocando.
-const { parseResults, isQuery, fail } = require('./parse');
+// Busca numa janela própria, que carrega o site uma vez e depois só pede os dados.
+const { parseResults, rowsFromData, isQuery, fail } = require('./parse');
 
-function createSearch(win, read) {
+const HOME = 'https://music.youtube.com/';
+
+// Esta função é enviada como texto e roda dentro da página do YouTube Music.
+async function pageSearch(query) {
+  const response = await fetch('/youtubei/v1/search?prettyPrint=false&key=' + ytcfg.get('INNERTUBE_API_KEY'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ context: ytcfg.get('INNERTUBE_CONTEXT'), query }),
+  });
+  return { loggedIn: ytcfg.get('LOGGED_IN'), status: response.status, data: response.status === 200 ? await response.json() : null };
+}
+
+function createSearch(win) {
   let latest = 0;
-  return async function search(query) {
+  let home = null;
+  const reset = () => { home = null; };
+
+  const load = () => (home ??= win.loadURL(HOME));
+  const warm = () => load().then(() => {}, reset);
+
+  async function ask(query) {
+    try {
+      await load();
+      // JSON.stringify transforma o texto digitado num literal: nunca vira código.
+      return await win.webContents.executeJavaScript(`(${pageSearch})(${JSON.stringify(query)})`);
+    } catch {
+      reset();
+      throw fail('offline');
+    }
+  }
+
+  async function search(query) {
     if (!isQuery(query)) return [];
     const mine = ++latest;
     try {
-      await win.loadURL(`https://music.youtube.com/search?q=${encodeURIComponent(query.trim())}`);
-    } catch {
+      const page = await ask(query.trim());
       if (mine !== latest) return null;
-      throw fail('offline');
+      if (!page?.loggedIn || page.status === 401 || page.status === 403) throw fail('login');
+      return parseResults(rowsFromData(page.data));
+    } catch (error) {
+      if (mine !== latest) return null;
+      reset();
+      throw error;
     }
-    if (mine !== latest) return null;
-    const page = await read();
-    if (mine !== latest) return null;
-    if (!page?.loggedIn) throw fail('login');
-    const found = parseResults(page.rows);
-    if (!found.length && !page.empty) throw fail('site-changed');
-    return found;
-  };
+  }
+
+  return Object.assign(search, { reset, warm });
 }
 
 module.exports = { createSearch };

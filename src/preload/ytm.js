@@ -16,22 +16,6 @@ ipcRenderer.on('ytm:command', (_event, name, value) => {
   if (name === 'prev') controlButton(36840)?.click();
 });
 
-// Espera a lista aparecer (até 10 s) e devolve o texto cru de cada linha.
-ipcRenderer.on('ytm:read', () => {
-  let tries = 0;
-  const look = () => {
-    const rows = [...document.querySelectorAll('ytmusic-responsive-list-item-renderer')].map((row) => ({
-      href: $('a[href*="watch?v="]', row)?.href ?? '',
-      title: textOf('.title', row),
-      subtitle: textOf('.secondary-flex-columns', row),
-    }));
-    const empty = !!$('ytmusic-search-page ytmusic-message-renderer');
-    if (!rows.length && ++tries < 40) return setTimeout(look, 250);
-    ipcRenderer.send('ytm:page', { loggedIn: loggedIn(), rows, empty });
-  };
-  look();
-});
-
 // Os dados de mídia (os mesmos que o Windows mostra) não dependem do desenho da página.
 setInterval(() => {
   const media = navigator.mediaSession.metadata;

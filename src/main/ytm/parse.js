@@ -32,10 +32,33 @@ function parseResults(rows) {
   return [...found.values()].slice(0, 30);
 }
 
+const runs = (v) => v?.runs?.map((r) => r.text).join('') ?? '';
+
+// Percorre a resposta do site atrás das músicas, sem depender de onde elas estão.
+function rowsFromData(data) {
+  if (!data?.contents?.tabbedSearchResultsRenderer) throw fail('site-changed');
+  const rows = [];
+  (function walk(node, artist) {
+    if (!node || typeof node !== 'object') return;
+    const card = node.musicCardShelfRenderer;
+    if (card && runs(card.subtitle).startsWith('Artista')) artist = runs(card.title);
+    const top = card?.title?.runs?.[0]?.navigationEndpoint?.watchEndpoint?.videoId;
+    if (top) rows.push({ href: `watch?v=${top}`, title: runs(card.title), subtitle: runs(card.subtitle) });
+    const item = node.musicResponsiveListItemRenderer;
+    if (item?.playlistItemData) {
+      const [title, ...rest] = (item.flexColumns ?? []).map((c) => runs(c.musicResponsiveListItemFlexColumnRenderer?.text));
+      const subtitle = rest.join(' • ');
+      rows.push({ href: `watch?v=${item.playlistItemData.videoId}`, title, subtitle: artistOf(subtitle) ? subtitle : artist });
+    }
+    Object.values(node).forEach((child) => walk(child, artist));
+  })(data.contents);
+  return rows;
+}
+
 function toState(raw) {
   const title = text(raw?.title);
   if (!title) return { track: null, playing: false };
   return { track: { title, artist: artistOf(raw.artist), cover: coverUrl(raw.cover) }, playing: raw.paused === false };
 }
 
-module.exports = { parseResults, toState, isQuery, isVideoId, isVolume, fail };
+module.exports = { parseResults, rowsFromData, toState, isQuery, isVideoId, isVolume, fail };

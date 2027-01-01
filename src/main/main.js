@@ -5,7 +5,7 @@ const { harden, WEB_PREFERENCES } = require('./security');
 const { register } = require('./ipc');
 const { createSearch } = require('./ytm/search');
 const { createPlayer } = require('./ytm/player');
-const { toState, fail } = require('./ytm/parse');
+const { toState } = require('./ytm/parse');
 
 const PARTITION = 'persist:waves';
 const HOME = 'https://music.youtube.com/';
@@ -27,21 +27,11 @@ function createHidden() {
   return win;
 }
 
-function readPage(win) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => done(() => reject(fail('site-changed'))), 15000);
-    const onPage = (event, page) => { if (event.sender === win.webContents) done(() => resolve(page)); };
-    const done = (finish) => { clearTimeout(timer); ipcMain.removeListener('ytm:page', onPage); finish(); };
-    ipcMain.on('ytm:page', onPage);
-    win.webContents.send('ytm:read');
-  });
-}
-
 app.whenReady().then(() => {
   const scene = createWindow({}, { preload: preload('scene.js') });
   const playing = createHidden();
   const searching = createHidden();
-  const search = createSearch(searching, () => readPage(searching));
+  const search = createSearch(searching);
   const player = createPlayer(playing);
   const askLogin = () => { if (!playing.isVisible()) { playing.show(); playing.loadURL(HOME).catch(() => {}); } };
 
@@ -52,7 +42,7 @@ app.whenReady().then(() => {
     'waves:next': () => player.next(),
     'waves:prev': () => player.prev(),
     'waves:volume': (v) => player.setVolume(v),
-    'waves:logout': async () => { await session.fromPartition(PARTITION).clearStorageData(); askLogin(); },
+    'waves:logout': async () => { await session.fromPartition(PARTITION).clearStorageData(); search.reset(); askLogin(); },
   });
 
   // a janela de login some sozinha quando a conta entra
@@ -66,6 +56,7 @@ app.whenReady().then(() => {
   scene.on('closed', () => app.quit());
   scene.loadFile(path.join(__dirname, '..', 'scene', 'index.html'));
   playing.loadURL(HOME).catch(() => {});
+  search.warm();
 });
 
 app.on('before-quit', () => { quitting = true; });
