@@ -1,5 +1,5 @@
 // Camada 5: tudo que vem do site é conferido aqui antes de chegar à cena.
-const COVER_HOSTS = new Set(['lh3.googleusercontent.com', 'i.ytimg.com']);
+const COVER_HOSTS = new Set(['lh3.googleusercontent.com', 'yt3.googleusercontent.com', 'i.ytimg.com']);
 const KINDS = new Set(['música', 'vídeo', 'song', 'video']);
 const NOT_ARTIST = /visualizaç|^tocou |views$|plays$|^[\d:]+$/i;
 

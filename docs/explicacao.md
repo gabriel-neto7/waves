@@ -21,3 +21,4 @@ Caminho de um clique: **cena** → `preload/scene.js` → `ipc.js` → `search.j
 - **`src/preload/ytm.js`**: lê a tela do YouTube Music e aperta os botões dele. Se o site mudar, é aqui que se conserta.
 - **`src/scene/`**: o que você vê. `scene.js` reage aos cliques; `format.js` tem as frases de erro; o visual ainda é provisório.
 - **Por que testes com objetos falsos:** testam uma condição em milissegundos, sem abrir o app.
+- **Lição do BUG-004:** teste com objeto falso prova a nossa lógica, não que o site continua igual. Por isso, o que depende do YouTube Music é conferido uma vez no site real.

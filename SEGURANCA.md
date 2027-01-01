@@ -21,7 +21,7 @@ Versão enxuta da skill `/security`, adaptada a este app. O Waves vai passar por
 `npm audit`, mais conferência das versões (Electron em especial) no OSV e no CISA KEV, consultados na hora. CVE no KEV bloqueia; outra CVE aberta só passa com o ok do Gabriel.
 
 ## Decisões
-- 2027-01-01: o dono liberou as capas das músicas vindas dos servidores do Google (`lh3.googleusercontent.com`, `i.ytimg.com`), só esses domínios, na CSP.
+- 2027-01-01: o dono liberou as capas das músicas vindas dos servidores do Google (`lh3.googleusercontent.com`, `yt3.googleusercontent.com`, `i.ytimg.com`; o `yt3` entrou com o BUG-004, é onde ficam as capas da faixa que está tocando), só esses domínios, na CSP.
 
 ## Registro de achados
 | Data | Achado | Severidade | Correção | Teste que prova |

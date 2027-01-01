@@ -25,6 +25,22 @@
 - **Teste:** `test/parse.test.js`, "BUG-003".
 - **Resultado:** falhou antes da correção, passa depois.
 
+### BUG-004: "Nada tocando" com a música tocando (2027-01-01)
+- **Sintoma:** a música tocava e o painel não mostrava nome, artista nem capa.
+- **Causa:** o YouTube Music trocou a barra do player (`ytmusic-player-bar`) por outra (`ytmusic-wiz-player-controls`). O código procurava a antiga.
+- **Metodologia:** faixa tocada sem som numa janela escondida, inspecionando os elementos reais.
+- **Correção:** `src/preload/ytm.js` lê os dados de mídia (`navigator.mediaSession`), que não dependem do desenho da página. As capas vêm de `yt3.googleusercontent.com`, liberado em `parse.js` e na CSP.
+- **Teste:** `test/preload.test.js` e `test/parse.test.js`, "BUG-004".
+- **Resultado:** falharam antes, passam depois; no site real o estado mostrou nome, artista, capa e pausa.
+
+### BUG-005: anterior e próxima não faziam nada (2027-01-01)
+- **Sintoma:** com uma música escolhida na busca, os botões não respondiam.
+- **Causa:** a mesma do BUG-004: os botões procurados não existiam mais. Não era falta de playlist; o site cria uma fila sozinho.
+- **Metodologia:** a mesma inspeção.
+- **Correção:** `src/preload/ytm.js` usa os botões novos, identificados por número (funciona em qualquer idioma).
+- **Teste:** `test/preload.test.js`, "BUG-005" e "comandos usam o vídeo e os botões do player".
+- **Resultado:** falharam antes, passam depois; no site real, próxima trocou de música e anterior voltou.
+
 ## Modelo
 
 ### BUG-000: título curto (data)

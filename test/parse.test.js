@@ -34,3 +34,8 @@ test('validação do que a cena manda', () => {
 test('BUG-003: visualizações não viram nome do artista (linhas reais)', () => {
   assert.deepStrictEqual(parseResults(require('./fixtures/search.json')).map((t) => t.artist), ['Queen', '']);
 });
+test('BUG-004: capa do servidor yt3 é aceita e liberada na CSP da cena', () => {
+  const cover = 'https://yt3.googleusercontent.com/x';
+  assert.strictEqual(toState({ title: 'T', cover }).track.cover, cover);
+  assert.match(require('node:fs').readFileSync('src/scene/index.html', 'utf8'), /img-src[^;]*https:\/\/yt3\.googleusercontent\.com/);
+});

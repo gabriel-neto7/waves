@@ -5,12 +5,15 @@ const $ = (selector, root = document) => root?.querySelector(selector) ?? null;
 const textOf = (selector, root) => $(selector, root)?.textContent ?? '';
 const loggedIn = () => !$('a[href*="accounts.google.com/ServiceLogin"]') && !$('.sign-in-link');
 
+// O número identifica o botão em qualquer idioma (36840 anterior, 36841 próxima).
+const controlButton = (type) => $(`ytmusic-wiz-player-controls [client-ve-type="${type}"] button`);
+
 ipcRenderer.on('ytm:command', (_event, name, value) => {
   const video = $('video');
   if (name === 'toggle' && video) video.paused ? video.play() : video.pause();
   if (name === 'volume' && video) video.volume = value / 100;
-  if (name === 'next') $('ytmusic-player-bar .next-button')?.click();
-  if (name === 'prev') $('ytmusic-player-bar .previous-button')?.click();
+  if (name === 'next') controlButton(36841)?.click();
+  if (name === 'prev') controlButton(36840)?.click();
 });
 
 // Espera a lista aparecer (até 10 s) e devolve o texto cru de cada linha.
@@ -29,12 +32,13 @@ ipcRenderer.on('ytm:read', () => {
   look();
 });
 
+// Os dados de mídia (os mesmos que o Windows mostra) não dependem do desenho da página.
 setInterval(() => {
-  const bar = $('ytmusic-player-bar');
+  const media = navigator.mediaSession.metadata;
   ipcRenderer.send('ytm:state', {
-    title: textOf('.title', bar),
-    artist: textOf('.byline', bar),
-    cover: $('img.image', bar)?.src ?? '',
+    title: media?.title ?? '',
+    artist: media?.artist ?? '',
+    cover: media?.artwork?.at(-1)?.src ?? '',
     paused: $('video')?.paused ?? true,
     loggedIn: loggedIn(),
   });
