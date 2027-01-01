@@ -1,6 +1,7 @@
-function createScene(document, waves, errorMessage) {
+function createScene(document, waves, errorMessage, clock = globalThis) {
   const $ = (id) => document.getElementById(id);
   let latest = 0;
+  let waiting;
 
   const notify = (message) => { $('notice').textContent = message; };
   const run = async (promise) => {
@@ -14,10 +15,7 @@ function createScene(document, waves, errorMessage) {
   $('close').addEventListener('click', () => open(false));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') open(false); });
 
-  $('search-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const query = $('query').value.trim();
-    if (!query) return;
+  const search = async (query) => {
     const mine = ++latest;
     notify('Procurando...');
     const answer = await waves.search(query);
@@ -30,6 +28,25 @@ function createScene(document, waves, errorMessage) {
       button.addEventListener('click', () => run(waves.play(track.id)));
       return button;
     }));
+  };
+
+  $('search-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clock.clearTimeout(waiting);
+    const query = $('query').value.trim();
+    if (query) await search(query);
+  });
+  // busca enquanto digita: espera meio segundo de pausa, a partir de 3 letras
+  $('query').addEventListener('input', () => {
+    clock.clearTimeout(waiting);
+    const query = $('query').value.trim();
+    if (query.length >= 3) {
+      waiting = clock.setTimeout(() => search(query), 500);
+      return;
+    }
+    latest++; // resposta atrasada não volta a encher a lista
+    $('results').replaceChildren();
+    notify('');
   });
 
   for (const name of ['prev', 'toggle', 'next', 'logout']) $(name).addEventListener('click', () => run(waves[name]()));

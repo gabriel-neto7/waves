@@ -73,3 +73,34 @@ test('estado atualiza o painel', () => {
   assert.strictEqual(dom.getElementById('title').textContent, 'T');
   assert.strictEqual(dom.getElementById('toggle').textContent, 'Pausar');
 });
+
+function liveSetup() {
+  const dom = fakeDom(); const asked = []; const timers = new Map(); let n = 0;
+  const clock = { setTimeout: (fn, ms) => { timers.set(++n, { fn, ms }); return n; }, clearTimeout: (id) => timers.delete(id) };
+  createScene(dom, fakeWaves(async (q) => { asked.push(q); return { data: [] }; }).waves, errorMessage, clock);
+  const type = (text) => { dom.getElementById('query').value = text; dom.getElementById('query').listeners.input(); };
+  const pause = async () => { for (const [id, t] of [...timers]) { timers.delete(id); await t.fn(); } };
+  return { dom, asked, timers, type, pause };
+}
+test('busca dinâmica: várias letras seguidas geram uma busca só, após meio segundo', async () => {
+  const { asked, timers, type, pause } = liveSetup();
+  for (const t of ['q', 'qu', 'que', 'quee', 'queen']) type(t);
+  assert.deepStrictEqual([...timers.values()].map((t) => t.ms), [500]);
+  await pause();
+  assert.deepStrictEqual(asked, ['queen']);
+});
+test('busca dinâmica: menos de 3 letras não busca e limpa a lista', async () => {
+  const { dom, asked, type, pause } = liveSetup();
+  dom.getElementById('results').append('velho');
+  type('queen'); type('qu');
+  await pause();
+  assert.deepStrictEqual(asked, []);
+  assert.strictEqual(dom.getElementById('results').children.length, 0);
+});
+test('busca dinâmica: Enter busca na hora e não repete depois', async () => {
+  const { dom, asked, type, pause } = liveSetup();
+  type('queen');
+  await dom.getElementById('search-form').listeners.submit({ preventDefault() {} });
+  await pause();
+  assert.deepStrictEqual(asked, ['queen']);
+});
